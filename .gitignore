@@ -1,0 +1,4 @@
+.obsidian/
+*.bak
+*.orig
+.DS_Store
