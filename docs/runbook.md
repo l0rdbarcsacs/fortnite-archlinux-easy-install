@@ -49,7 +49,7 @@ Commands run from the repo root. The full technical background is in the deep di
 
 ### c. Heroic and Proton come from the CachyOS repo, not AUR
 
-- The CachyOS repo offers `heroic-games-launcher-bin` 2.22.1-2 and `proton-cachyos-slr` 1:11.0.20261015-1 as precompiled binaries. The test system already has `heroic-games-launcher-bin` 2.22.4-1 (and the repo also has the stock `heroic-games-launcher` 2.22.4-2, which replaces it), so `fortnite-gaming.sh install` skips Heroic if the local version is greater than or equal to the repo version, to avoid downgrading; Proton is still installed from the repo with the same temporary pacman config mechanism with `[cachyos]`.
+- The CachyOS repo offers `heroic-games-launcher-bin` 2.22.1-2 and `proton-cachyos-slr` 1:11.0.20261015-1 as precompiled binaries. The test system first ran `heroic-games-launcher-bin` 2.22.4-1 and later switched to the 3.0 beta (`heroic-games-launcher-git`), so `fortnite-gaming.sh install` leaves **any** installed Heroic variant alone — installing `-bin` next to another Heroic would conflict over `/usr/bin/heroic`. Proton is still installed from the repo with the same temporary pacman config mechanism with `[cachyos]`.
 - The AUR alternative exists, but it forces compiling or depending on `-git`, does not pin these versions and adds build time. It is documented as a fallback if the CachyOS repo changes, not as the main route.
 
 ---

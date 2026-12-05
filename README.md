@@ -128,6 +128,11 @@ sudo ./scripts/fortnite-gaming.sh install
 ./scripts/fortnite-gaming.sh status
 ```
 
+If any Heroic package is already installed — including the 3.0 beta
+(`heroic-games-launcher-git`) — the script leaves it in place and only installs
+Proton and GameMode. `heroic-games-launcher-bin` would conflict with another
+Heroic over `/usr/bin/heroic`.
+
 Then, in Heroic:
 
 1. Open Heroic and sign in with your Epic account. Do not launch the Epic launcher separately.

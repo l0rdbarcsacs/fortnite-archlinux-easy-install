@@ -83,6 +83,24 @@ heroic_cmd() {
   return 1
 }
 
+# Any installed Heroic package, including the 3.0 beta (-git) and the stock
+# package. Installing heroic-games-launcher-bin next to one of them would
+# conflict over /usr/bin/heroic, so the caller leaves an existing Heroic alone.
+heroic_installed_pkg() {
+  local p
+  for p in "$HEROIC_BIN" "$HEROIC_STOCK" heroic-games-launcher-git; do
+    if is_pkg_installed "$p"; then
+      printf '%s\n' "$p"
+      return 0
+    fi
+  done
+  if pacman -Qoq /usr/bin/heroic >/dev/null 2>&1; then
+    pacman -Qoq /usr/bin/heroic
+    return 0
+  fi
+  return 1
+}
+
 needs_install() {
   local local_v repo_v cmp
   if ! is_pkg_installed "$1"; then
@@ -112,7 +130,8 @@ usage() {
 $SCRIPT_NAME — Heroic + Proton CachyOS SLR + GameMode for Fortnite
 
 Commands:
-  install   (default) Installs gamemode, Heroic (bin) and proton-cachyos-slr
+  install   (default) Installs gamemode, proton-cachyos-slr, and Heroic (bin)
+            only when no Heroic package is already installed
             from a temporary [cachyos] repo. Requires root.
   status    Shows versions, gamemoderun, Proton path, EAC kernel and the
             "CachyOS EAC" UEFI entry. Does not require root; never fails
@@ -248,9 +267,11 @@ handle_heroic_conflict() {
 }
 
 install_cachyos_packages() {
-  local targets=() proton_install=0 joined
+  local targets=() proton_install=0 joined heroic_pkg
 
-  if needs_install "$HEROIC_BIN"; then
+  if heroic_pkg="$(heroic_installed_pkg)"; then
+    log "Heroic is already installed as $heroic_pkg ($(pkg_version "$heroic_pkg")); leaving it alone"
+  elif needs_install "$HEROIC_BIN"; then
     targets+=("$HEROIC_BIN")
   fi
   if needs_install "$PROTON_PKG"; then
@@ -345,7 +366,12 @@ do_status() {
   local p version rel boot
 
   log "Installed versions"
-  for p in "$HEROIC_BIN" "$PROTON_PKG" gamemode lib32-gamemode; do
+  if p="$(heroic_installed_pkg)"; then
+    printf '  %-28s %s\n' "$p" "$(pkg_version "$p")"
+  else
+    printf '  %-28s %s\n' "Heroic" "not installed"
+  fi
+  for p in "$PROTON_PKG" gamemode lib32-gamemode; do
     version="$(pkg_version "$p")"
     if [[ -n "$version" ]]; then
       printf '  %-28s %s\n' "$p" "$version"
